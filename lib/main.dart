@@ -542,6 +542,8 @@ class AvionicsCourier {
   AvionicsCourier({required this.model, required this.getWeb});
 
   Future<void> cacheDeviceInLocalStorage(String? token) async {
+
+
     final m = model.devicePayload(token);
     await getWeb().evaluateJavascript(source: '''
 localStorage.setItem('app_data', JSON.stringify(${jsonEncode(m)}));
