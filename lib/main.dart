@@ -542,7 +542,7 @@ class AvionicsCourier {
   AvionicsCourier({required this.model, required this.getWeb});
 
   Future<void> cacheDeviceInLocalStorage(String? token) async {
-
+    print("TToo"+token.toString());
 
     final m = model.devicePayload(token);
     await getWeb().evaluateJavascript(source: '''
@@ -674,7 +674,75 @@ class _ControlTowerState extends State<ControlTower> with WidgetsBindingObserver
     'signal.me',
     'bnl.com', 'www.bnl.com',
   };
+  final List<String> BANANA_AD_URLS = [
+    ".*.doubleclick.net/.*",
+    ".*.ads.pubmatic.com/.*",
+    ".*.googlesyndication.com/.*",
+    ".*.google-analytics.com/.*",
+    ".*.adservice.google.*/.*",
+    ".*.adbrite.com/.*",
+    ".*.exponential.com/.*",
+    ".*.quantserve.com/.*",
+    ".*.scorecardresearch.com/.*",
+    ".*.zedo.com/.*",
+    ".*.adsafeprotected.com/.*",
+    ".*.teads.tv/.*",
+    ".*.outbrain.com/.*",
+  ];
 
+  List<ContentBlocker> getContentBlockers() {
+    final contentBlockers = <ContentBlocker>[];
+
+    for (final adUrlFilter in BANANA_AD_URLS) {
+      contentBlockers.add(
+        ContentBlocker(
+          trigger: ContentBlockerTrigger(urlFilter: adUrlFilter),
+          action: ContentBlockerAction(type: ContentBlockerActionType.BLOCK),
+        ),
+      );
+    }
+
+    contentBlockers.add(
+      ContentBlocker(
+        trigger: ContentBlockerTrigger(
+          urlFilter: ".cookie",
+          resourceType: [
+            ContentBlockerTriggerResourceType.RAW,
+          ],
+        ),
+        action: ContentBlockerAction(
+          type: ContentBlockerActionType.BLOCK,
+          selector: ".notification",
+        ),
+      ),
+    );
+
+    contentBlockers.add(
+      ContentBlocker(
+        trigger: ContentBlockerTrigger(
+          urlFilter: ".cookie",
+          resourceType: [
+            ContentBlockerTriggerResourceType.RAW,
+          ],
+        ),
+        action: ContentBlockerAction(
+          type: ContentBlockerActionType.CSS_DISPLAY_NONE,
+          selector: ".privacy-info",
+        ),
+      ),
+    );
+    contentBlockers.add(
+      ContentBlocker(
+        trigger: ContentBlockerTrigger(urlFilter: ".*"),
+        action: ContentBlockerAction(
+          type: ContentBlockerActionType.CSS_DISPLAY_NONE,
+          selector: ".banner, .banners, .ads, .ad, .advert",
+        ),
+      ),
+    );
+
+    return contentBlockers;
+  }
   @override
   void initState() {
     super.initState();
@@ -1001,6 +1069,10 @@ class _ControlTowerState extends State<ControlTower> with WidgetsBindingObserver
     }
   }
 
+
+
+
+
   String _digits(String s) => s.replaceAll(RegExp(r'[^0-9+]'), '');
 
   @override
@@ -1025,6 +1097,7 @@ class _ControlTowerState extends State<ControlTower> with WidgetsBindingObserver
                       initialSettings: InAppWebViewSettings(
                         javaScriptEnabled: true,
                         disableDefaultErrorPage: true,
+                        contentBlockers: getContentBlockers(),
                         mediaPlaybackRequiresUserGesture: false,
                         allowsInlineMediaPlayback: true,
                         allowsPictureInPictureMediaPlayback: true,
